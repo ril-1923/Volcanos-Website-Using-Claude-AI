@@ -1,0 +1,1091 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGNITE — The World of Volcanoes</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&family=Oswald:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire1: #ff1a00;
+    --fire2: #ff6600;
+    --fire3: #ffaa00;
+    --fire4: #ffdd00;
+    --lava: #e84c00;
+    --ash: #2a1a0e;
+    --ember: #ff4500;
+    --char: #0d0500;
+    --smoke: #1a0d05;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--char);
+    color: #f5d5b0;
+    font-family: 'IM Fell English', Georgia, serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── FIRE BACKGROUND CANVAS ──────────────────────── */
+  #fire-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── NAVBAR ──────────────────────────────────────── */
+  nav.navbar {
+    background: rgba(5, 2, 0, 0.85) !important;
+    border-bottom: 1px solid var(--fire2);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 30px rgba(255,100,0,0.3);
+  }
+
+  .navbar-brand {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--fire2), var(--fire4), var(--fire2));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+    letter-spacing: 4px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .nav-link {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #d4915a !important;
+    transition: color 0.3s;
+  }
+  .nav-link:hover { color: var(--fire4) !important; }
+
+  /* ── HERO ────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    position: relative;
+    padding: 4rem 1rem;
+  }
+
+  .hero-tagline {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--fire2);
+    margin-bottom: 1.2rem;
+    animation: fadeUp 1s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(180deg,
+      var(--fire4) 0%,
+      var(--fire3) 30%,
+      var(--fire2) 60%,
+      var(--fire1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    animation: fadeUp 1.2s ease both;
+    filter: drop-shadow(0 0 40px rgba(255,100,0,0.6));
+  }
+
+  .hero-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: #e8b070;
+    margin-top: 1.5rem;
+    max-width: 600px;
+    animation: fadeUp 1.4s ease both;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1.6s ease both;
+  }
+
+  .btn-fire {
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 3px;
+    font-size: 0.85rem;
+    padding: 0.85rem 2.4rem;
+    background: linear-gradient(135deg, var(--fire1), var(--fire2), var(--fire3));
+    background-size: 200% 200%;
+    color: #1a0500;
+    border: none;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: gradFlow 3s ease infinite;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-fire::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-fire:hover::before { transform: translateX(100%); }
+  .btn-fire:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,100,0,0.7); }
+
+  .btn-ash {
+    font-family: 'Oswald', sans-serif;
+    letter-spacing: 3px;
+    font-size: 0.85rem;
+    padding: 0.85rem 2.4rem;
+    background: transparent;
+    color: var(--fire3);
+    border: 1px solid var(--fire2);
+    text-transform: uppercase;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-ash:hover {
+    background: rgba(255,100,0,0.15);
+    box-shadow: 0 0 20px rgba(255,100,0,0.4);
+    color: var(--fire4);
+  }
+
+  @keyframes gradFlow {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── VOLCANO SVG SCENE ───────────────────────────── */
+  .volcano-scene {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto -40px;
+    animation: fadeUp 2s ease both;
+  }
+
+  /* ── LAVA DIVIDER ────────────────────────────────── */
+  .lava-divider {
+    width: 100%;
+    height: 6px;
+    background: linear-gradient(90deg,
+      transparent, var(--fire1), var(--fire3), var(--fire4), var(--fire3), var(--fire1), transparent);
+    position: relative;
+    animation: lavaPulse 2s ease-in-out infinite;
+    box-shadow: 0 0 20px var(--fire2), 0 0 40px rgba(255,100,0,0.4);
+  }
+  @keyframes lavaPulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ── SECTIONS ────────────────────────────────────── */
+  .section {
+    padding: 5rem 0;
+    position: relative;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--fire3);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 30px rgba(255,170,0,0.5);
+  }
+
+  .section-rule {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--fire2), transparent);
+    margin: 0.8rem auto 3rem;
+  }
+
+  /* ── FACT CARDS ──────────────────────────────────── */
+  .fact-card {
+    background: rgba(20, 8, 2, 0.8);
+    border: 1px solid rgba(255,100,0,0.25);
+    border-top: 3px solid var(--fire2);
+    padding: 2rem 1.5rem;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+  .fact-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 0;
+    background: linear-gradient(0deg, rgba(255,80,0,0.08), transparent);
+    transition: height 0.4s;
+  }
+  .fact-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--fire3);
+    box-shadow: 0 8px 40px rgba(255,100,0,0.3);
+  }
+  .fact-card:hover::after { height: 60%; }
+
+  .fact-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(255,100,0,0.8));
+  }
+
+  .fact-number {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--fire3);
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(255,200,0,0.4);
+  }
+
+  .fact-label {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #a05030;
+    margin-top: 0.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .fact-desc {
+    font-size: 0.95rem;
+    color: #c09070;
+    line-height: 1.6;
+  }
+
+  /* ── VOLCANO TYPES ───────────────────────────────── */
+  .type-card {
+    background: rgba(15,5,0,0.9);
+    border: 1px solid rgba(255,80,0,0.2);
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .type-card:hover { border-color: var(--fire2); box-shadow: 0 0 40px rgba(255,80,0,0.25); }
+  .type-img-wrapper {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(30,10,0,0.8);
+    overflow: hidden;
+    position: relative;
+  }
+  .type-img-wrapper svg { width: 100%; height: 100%; }
+  .type-body { padding: 1.5rem; }
+  .type-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--fire3);
+    letter-spacing: 2px;
+  }
+  .type-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(255,80,0,0.2);
+    color: var(--fire2);
+    border: 1px solid rgba(255,80,0,0.3);
+    padding: 3px 10px;
+    margin: 0.5rem 0;
+    display: inline-block;
+  }
+  .type-desc { font-size: 0.9rem; color: #b08060; line-height: 1.6; margin-top: 0.8rem; }
+
+  /* ── FAMOUS VOLCANOES TICKER ─────────────────────── */
+  .ticker-wrap {
+    background: rgba(10,3,0,0.9);
+    border-top: 1px solid rgba(255,80,0,0.3);
+    border-bottom: 1px solid rgba(255,80,0,0.3);
+    padding: 0.8rem 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .ticker-wrap::before,
+  .ticker-wrap::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 80px;
+    z-index: 2;
+  }
+  .ticker-wrap::before { left: 0; background: linear-gradient(90deg, rgba(10,3,0,1), transparent); }
+  .ticker-wrap::after { right: 0; background: linear-gradient(-90deg, rgba(10,3,0,1), transparent); }
+  .ticker-inner {
+    display: flex;
+    white-space: nowrap;
+    animation: ticker 30s linear infinite;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #a05030;
+  }
+  .ticker-inner span { margin: 0 2rem; color: var(--fire3); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── ERUPTION TIMELINE ───────────────────────────── */
+  .timeline {
+    position: relative;
+    padding-left: 2.5rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--fire1), var(--fire3), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.7rem; top: 5px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--fire2);
+    box-shadow: 0 0 14px var(--fire2);
+    border: 2px solid var(--fire4);
+  }
+  .timeline-year {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--fire2);
+    letter-spacing: 2px;
+    margin-bottom: 0.3rem;
+  }
+  .timeline-event {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f0c090;
+    letter-spacing: 1px;
+    margin-bottom: 0.3rem;
+  }
+  .timeline-detail { font-size: 0.9rem; color: #9a6640; line-height: 1.5; }
+
+  /* ── VEI SCALE ───────────────────────────────────── */
+  .vei-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 220px;
+    padding: 1rem 0;
+    justify-content: center;
+  }
+  .vei-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    max-width: 70px;
+  }
+  .vei-block {
+    width: 100%;
+    background: linear-gradient(0deg, var(--fire1), var(--fire4));
+    border-radius: 2px 2px 0 0;
+    transition: opacity 0.3s, transform 0.3s;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,100,0,0.4);
+  }
+  .vei-block:hover { opacity: 0.8; transform: scaleY(1.05); transform-origin: bottom; }
+  .vei-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--fire4);
+  }
+  .vei-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: #80503a;
+    text-align: center;
+    line-height: 1.3;
+    margin-top: 4px;
+  }
+
+  /* ── QUIZ SECTION ────────────────────────────────── */
+  .quiz-box {
+    background: rgba(15,5,0,0.95);
+    border: 1px solid rgba(255,80,0,0.25);
+    border-top: 3px solid var(--fire1);
+    padding: 2.5rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .quiz-q {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--fire4);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .quiz-opt {
+    background: rgba(30,10,2,0.8);
+    border: 1px solid rgba(255,80,0,0.2);
+    padding: 0.85rem 1.2rem;
+    margin-bottom: 0.7rem;
+    cursor: pointer;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    color: #c09070;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .quiz-opt:hover { border-color: var(--fire3); color: var(--fire4); background: rgba(255,80,0,0.1); }
+  .quiz-opt.correct { border-color: #40ff60; color: #a0ffb0; background: rgba(0,100,30,0.2); }
+  .quiz-opt.wrong { border-color: var(--fire1); color: #ff8070; background: rgba(100,20,0,0.3); }
+  .quiz-result {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--fire3);
+    margin-top: 1.2rem;
+    min-height: 1.5rem;
+  }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  footer {
+    background: rgba(5,1,0,0.97);
+    border-top: 1px solid rgba(255,80,0,0.2);
+    padding: 2.5rem 0;
+    text-align: center;
+  }
+  .footer-brand {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    color: var(--fire3);
+    letter-spacing: 4px;
+    margin-bottom: 0.5rem;
+  }
+  .footer-copy {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: #5a3020;
+    text-transform: uppercase;
+  }
+
+  /* ── PARALLAX EMBER ──────────────────────────────── */
+  .ember {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: ember-rise linear infinite;
+  }
+  @keyframes ember-rise {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-100vh) translateX(var(--drift)) scale(0.2); opacity: 0; }
+  }
+
+  /* ── SCROLL REVEAL ───────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* responsive tweaks */
+  @media (max-width: 768px) {
+    .hero-title { font-size: clamp(2.5rem, 14vw, 5rem); }
+    .vei-bar { height: 150px; }
+    .quiz-box { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fire canvas -->
+<canvas id="fire-bg"></canvas>
+
+<div class="page-wrap">
+
+<!-- ── NAVBAR ──────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">🌋 IGNITE</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="color:var(--fire3)">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-lg-3">
+        <li class="nav-item"><a class="nav-link" href="#facts">Facts</a></li>
+        <li class="nav-item"><a class="nav-link" href="#types">Types</a></li>
+        <li class="nav-item"><a class="nav-link" href="#famous">Famous</a></li>
+        <li class="nav-item"><a class="nav-link" href="#scale">VEI Scale</a></li>
+        <li class="nav-item"><a class="nav-link" href="#quiz">Quiz</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────── -->
+<section class="hero">
+  <!-- Volcano SVG scene -->
+  <svg class="volcano-scene" viewBox="0 0 700 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Glow at crater -->
+    <ellipse cx="350" cy="95" rx="70" ry="30" fill="url(#glowGrad)" opacity="0.7"/>
+    <!-- Lava flows -->
+    <path d="M 280 200 Q 230 230 190 290 L 230 290 Q 265 240 295 215Z" fill="url(#lavaL)"/>
+    <path d="M 420 200 Q 470 230 510 290 L 470 290 Q 435 240 405 215Z" fill="url(#lavaR)"/>
+    <!-- Volcano body -->
+    <path d="M 100 310 Q 180 310 280 200 Q 320 150 350 95 Q 380 150 420 200 Q 520 310 600 310Z" fill="url(#volcBody)"/>
+    <!-- Crater rim -->
+    <ellipse cx="350" cy="100" rx="58" ry="18" fill="#330a00" stroke="#cc4400" stroke-width="2"/>
+    <!-- Lava pool in crater -->
+    <ellipse cx="350" cy="105" rx="42" ry="12" fill="url(#lavaPool)"/>
+    <!-- Eruption plume particles -->
+    <circle cx="350" cy="75" r="6" fill="#ff6600" opacity="0.9"/>
+    <circle cx="335" cy="58" r="5" fill="#ff8800" opacity="0.8"/>
+    <circle cx="365" cy="52" r="4" fill="#ffaa00" opacity="0.7"/>
+    <circle cx="320" cy="40" r="3" fill="#ffcc00" opacity="0.6"/>
+    <circle cx="378" cy="32" r="3.5" fill="#ff5500" opacity="0.65"/>
+    <circle cx="348" cy="22" r="2.5" fill="#ffdd00" opacity="0.5"/>
+    <!-- Rock texture lines -->
+    <path d="M 200 260 Q 240 240 270 220" stroke="#4a1a00" stroke-width="1.5" opacity="0.4"/>
+    <path d="M 500 260 Q 460 240 430 220" stroke="#4a1a00" stroke-width="1.5" opacity="0.4"/>
+    <path d="M 150 300 Q 200 270 240 250" stroke="#3a1200" stroke-width="1" opacity="0.3"/>
+    <!-- Smoke puffs -->
+    <ellipse cx="342" cy="44" rx="18" ry="10" fill="#1a0a00" opacity="0.35"/>
+    <ellipse cx="360" cy="30" rx="22" ry="12" fill="#150800" opacity="0.3"/>
+    <ellipse cx="348" cy="14" rx="28" ry="14" fill="#100500" opacity="0.25"/>
+
+    <defs>
+      <linearGradient id="volcBody" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#6b1a00"/>
+        <stop offset="40%" stop-color="#3d0e00"/>
+        <stop offset="100%" stop-color="#1a0500"/>
+      </linearGradient>
+      <radialGradient id="glowGrad" cx="50%" cy="50%">
+        <stop offset="0%" stop-color="#ff6600" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#ff1a00" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="lavaPool" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff8800"/>
+        <stop offset="50%" stop-color="#ffaa00"/>
+        <stop offset="100%" stop-color="#ff4400"/>
+      </linearGradient>
+      <linearGradient id="lavaL" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ff6600" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#cc2200" stop-opacity="0.3"/>
+      </linearGradient>
+      <linearGradient id="lavaR" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff6600" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#cc2200" stop-opacity="0.3"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="hero-tagline">Earth's Most Primal Force</div>
+  <h1 class="hero-title">VOLCANOES</h1>
+  <p class="hero-sub">Where the planet bleeds fire and mountains are born from the wrath of the deep.</p>
+  <div class="hero-cta">
+    <a href="#facts" class="btn-fire text-decoration-none">Explore Now</a>
+    <a href="#quiz" class="btn-ash text-decoration-none">Take the Quiz</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <span>🌋 Krakatoa</span> ❱❱ <span>🌋 Mount Vesuvius</span> ❱❱ <span>🌋 Yellowstone</span> ❱❱ <span>🌋 Eyjafjallajökull</span> ❱❱ <span>🌋 Mount Pinatubo</span> ❱❱ <span>🌋 Mauna Loa</span> ❱❱ <span>🌋 Mount St. Helens</span> ❱❱ <span>🌋 Etna</span> ❱❱ <span>🌋 Popocatépetl</span> ❱❱ <span>🌋 Kilauea</span> ❱❱
+    <span>🌋 Krakatoa</span> ❱❱ <span>🌋 Mount Vesuvius</span> ❱❱ <span>🌋 Yellowstone</span> ❱❱ <span>🌋 Eyjafjallajökull</span> ❱❱ <span>🌋 Mount Pinatubo</span> ❱❱ <span>🌋 Mauna Loa</span> ❱❱ <span>🌋 Mount St. Helens</span> ❱❱ <span>🌋 Etna</span> ❱❱ <span>🌋 Popocatépetl</span> ❱❱ <span>🌋 Kilauea</span> ❱❱
+  </div>
+</div>
+
+<!-- ── FACTS ────────────────────────────────────── -->
+<section class="section" id="facts">
+  <div class="container">
+    <h2 class="section-title reveal">Explosive Facts</h2>
+    <div class="section-rule reveal"></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="fact-card h-100">
+          <span class="fact-icon">🌡️</span>
+          <div class="fact-number">1,200°C</div>
+          <div class="fact-label">Max Lava Temp</div>
+          <p class="fact-desc">Lava can reach temperatures between 700°C and 1,200°C — hot enough to melt glass, aluminium, and copper.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="fact-card h-100">
+          <span class="fact-icon">⚡</span>
+          <div class="fact-number">1,500+</div>
+          <div class="fact-label">Active Volcanoes</div>
+          <p class="fact-desc">Earth has more than 1,500 potentially active volcanoes, with 80% located beneath the ocean's surface.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="fact-card h-100">
+          <span class="fact-icon">💨</span>
+          <div class="fact-number">300 km/h</div>
+          <div class="fact-label">Pyroclastic Flow</div>
+          <p class="fact-desc">Pyroclastic flows — avalanches of hot ash and rock — can race down slopes faster than a Formula 1 car.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="fact-card h-100">
+          <span class="fact-icon">📏</span>
+          <div class="fact-number">10 km</div>
+          <div class="fact-label">Ash Cloud Height</div>
+          <p class="fact-desc">Major eruptions can propel ash columns 10–40 km into the stratosphere, affecting global temperatures.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lava-divider"></div>
+
+<!-- ── TYPES ────────────────────────────────────── -->
+<section class="section" id="types">
+  <div class="container">
+    <h2 class="section-title reveal">Types of Volcanoes</h2>
+    <div class="section-rule reveal"></div>
+    <div class="row g-4">
+      <!-- Shield -->
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="type-card rounded-0 h-100">
+          <div class="type-img-wrapper">
+            <svg viewBox="0 0 300 180"><defs><linearGradient id="sh" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#993300"/><stop offset="100%" stop-color="#1a0500"/></linearGradient></defs>
+              <path d="M 30 160 Q 150 80 270 160Z" fill="url(#sh)"/>
+              <ellipse cx="150" cy="82" rx="20" ry="8" fill="#cc3300"/>
+              <path d="M 140 85 Q 110 110 80 150" stroke="#ff5500" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M 160 85 Q 190 115 220 150" stroke="#ff4400" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="type-body">
+            <div class="type-name">Shield Volcano</div>
+            <span class="type-badge">Low profile</span>
+            <p class="type-desc">Broad, gently sloping mountains built from fluid basaltic lava. Mauna Loa in Hawaii is the world's largest example.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Stratovolcano -->
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="type-card rounded-0 h-100">
+          <div class="type-img-wrapper">
+            <svg viewBox="0 0 300 180"><defs><linearGradient id="st" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7a2200"/><stop offset="100%" stop-color="#0d0300"/></linearGradient></defs>
+              <path d="M 80 160 L 150 40 L 220 160Z" fill="url(#st)"/>
+              <circle cx="150" cy="42" r="9" fill="#ff6600"/>
+              <circle cx="150" cy="30" r="6" fill="#ff8800" opacity="0.8"/>
+              <circle cx="145" cy="18" r="4" fill="#ffaa00" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="type-body">
+            <div class="type-name">Stratovolcano</div>
+            <span class="type-badge">Most dangerous</span>
+            <p class="type-desc">Steep, classic cone-shaped volcanoes built of alternating lava and ash layers. Mount Fuji and Vesuvius are iconic examples.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Cinder Cone -->
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="type-card rounded-0 h-100">
+          <div class="type-img-wrapper">
+            <svg viewBox="0 0 300 180"><defs><linearGradient id="cc" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#552200"/><stop offset="100%" stop-color="#100300"/></linearGradient></defs>
+              <path d="M 100 160 L 150 90 L 200 160Z" fill="url(#cc)"/>
+              <path d="M 145 92 Q 130 100 110 155" stroke="#ff5500" stroke-width="3" fill="none"/>
+              <circle cx="152" cy="88" r="7" fill="#ff7700"/>
+              <circle cx="140" cy="72" r="4" fill="#ffaa00" opacity="0.7"/>
+              <circle cx="162" cy="65" r="3" fill="#ff8800" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="type-body">
+            <div class="type-name">Cinder Cone</div>
+            <span class="type-badge">Smallest type</span>
+            <p class="type-desc">Steep-sided hills formed from ejected lava fragments (cinders). Short-lived, relatively small, and the most common volcano type.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Caldera -->
+      <div class="col-md-6 col-lg-3 reveal">
+        <div class="type-card rounded-0 h-100">
+          <div class="type-img-wrapper">
+            <svg viewBox="0 0 300 180"><defs><linearGradient id="cal" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6a1500"/><stop offset="100%" stop-color="#0a0200"/></linearGradient></defs>
+              <path d="M 30 140 Q 80 120 120 130 Q 150 135 180 130 Q 220 120 270 140 L 270 160 L 30 160Z" fill="url(#cal)"/>
+              <ellipse cx="150" cy="128" rx="60" ry="20" fill="#220800" stroke="#ff3300" stroke-width="1.5"/>
+              <ellipse cx="150" cy="133" rx="45" ry="14" fill="#440f00"/>
+              <path d="M 105 128 Q 130 122 150 125 Q 170 122 195 128" stroke="#ff5500" stroke-width="2" fill="none" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="type-body">
+            <div class="type-name">Caldera</div>
+            <span class="type-badge">Supervolcano</span>
+            <p class="type-desc">A massive depression formed when a volcano's summit collapses after an enormous eruption. Yellowstone is a famous supervolcano caldera.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAMOUS ERUPTIONS TIMELINE ──────────────── -->
+<section class="section" id="famous" style="background: rgba(5,1,0,0.7)">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-5 reveal">
+        <h2 class="section-title text-start mb-2">Historic Eruptions</h2>
+        <div class="section-rule mx-0 mb-4"></div>
+        <p style="color:#9a6640; font-size:1rem; line-height:1.8">The most catastrophic volcanic events in recorded history — moments that reshaped civilisations, altered climates, and reminded humanity of nature's supreme power.</p>
+      </div>
+      <div class="col-lg-7 reveal">
+        <div class="timeline mt-4 mt-lg-0">
+          <div class="timeline-item">
+            <div class="timeline-year">79 AD</div>
+            <div class="timeline-event">Mount Vesuvius — Italy</div>
+            <div class="timeline-detail">Buried the Roman city of Pompeii under 4–6 metres of ash. Killed an estimated 16,000 people. Preserved an entire civilisation in volcanic debris.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1815</div>
+            <div class="timeline-event">Mount Tambora — Indonesia</div>
+            <div class="timeline-detail">The largest eruption in recorded history (VEI 7). Caused the "Year Without a Summer" of 1816, triggering worldwide crop failures and famine.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1883</div>
+            <div class="timeline-event">Krakatoa — Indonesia</div>
+            <div class="timeline-detail">The explosion was heard 4,800 km away in Australia. Generated tsunamis up to 30 metres high, killing more than 36,000 people.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1980</div>
+            <div class="timeline-event">Mount St. Helens — USA</div>
+            <div class="timeline-detail">Lateral blast obliterated 600 km² of forest. The eruption column reached 24 km. The mountain lost 400 m of height in seconds.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1991</div>
+            <div class="timeline-event">Mount Pinatubo — Philippines</div>
+            <div class="timeline-detail">Second-largest 20th-century eruption. Ejected enough aerosols to temporarily lower global temperatures by 0.5°C.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lava-divider"></div>
+
+<!-- ── VEI SCALE ────────────────────────────────── -->
+<section class="section" id="scale">
+  <div class="container">
+    <h2 class="section-title reveal">Volcanic Explosivity Index</h2>
+    <div class="section-rule reveal"></div>
+    <p class="text-center reveal mb-4" style="color:#9a6640; max-width:600px; margin:0 auto 2rem; font-size:0.95rem">The VEI scale rates volcanic eruptions from 0 (non-explosive) to 8 (mega-colossal). Each step represents a 10× increase in magnitude.</p>
+    <div class="vei-bar reveal" id="veiBar"></div>
+    <p class="text-center mt-2" style="font-family:'Oswald',sans-serif; font-size:0.75rem; letter-spacing:2px; color:#5a3020; text-transform:uppercase">↑ Click a bar to learn more</p>
+    <p class="text-center mt-2 reveal" id="veiInfo" style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--fire3); min-height:1.5rem"></p>
+  </div>
+</section>
+
+<!-- ── QUIZ ─────────────────────────────────────── -->
+<section class="section" id="quiz" style="background: rgba(8,2,0,0.8)">
+  <div class="container">
+    <h2 class="section-title reveal">Volcano Quiz</h2>
+    <div class="section-rule reveal"></div>
+    <div class="quiz-box reveal">
+      <div id="quizContainer"></div>
+      <button class="btn-fire mt-3 border-0" id="nextBtn" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+    <p class="text-center mt-3" id="scoreDisplay" style="font-family:'Cinzel',serif; color:var(--fire4); font-size:1rem"></p>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">🌋 IGNITE</div>
+  <p class="footer-copy">© 2025 Ignite Volcano Project &nbsp;·&nbsp; Earth never stops burning</p>
+</footer>
+
+</div><!-- end .page-wrap -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════
+   FIRE CANVAS BACKGROUND
+═══════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('fire-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function randBetween(a, b) { return a + Math.random() * (b - a); }
+
+  const FIRE_COLORS = [
+    [255, 20, 0], [255, 70, 0], [255, 120, 0],
+    [255, 170, 0], [255, 220, 30]
+  ];
+
+  function newParticle() {
+    const x = randBetween(0, W);
+    const ci = Math.floor(randBetween(0, FIRE_COLORS.length));
+    return {
+      x, y: H + 20,
+      vx: randBetween(-0.8, 0.8),
+      vy: randBetween(-2.5, -0.8),
+      r: randBetween(3, 12),
+      alpha: randBetween(0.4, 0.85),
+      decay: randBetween(0.004, 0.012),
+      color: FIRE_COLORS[ci],
+    };
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const p = newParticle();
+    p.y = randBetween(0, H);
+    particles.push(p);
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Dark overlay gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgba(0,0,0,0.92)');
+    bg.addColorStop(0.7, 'rgba(5,1,0,0.75)');
+    bg.addColorStop(1, 'rgba(20,5,0,0.6)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Bottom glow
+    const glow = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, W * 0.7);
+    glow.addColorStop(0, 'rgba(200,50,0,0.18)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx + Math.sin(Date.now() * 0.001 + i) * 0.3;
+      p.y += p.vy;
+      p.alpha -= p.decay;
+      p.r *= 0.995;
+
+      if (p.alpha <= 0 || p.y < -20) {
+        particles[i] = newParticle();
+        continue;
+      }
+
+      const [r, g, b] = p.color;
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${p.alpha})`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Add new particles
+    if (particles.length < 120 && Math.random() < 0.3) {
+      particles.push(newParticle());
+    }
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════ */
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => obs.observe(el));
+
+/* ═══════════════════════════════════════════
+   VEI SCALE BAR CHART
+═══════════════════════════════════════════ */
+const veiData = [
+  { level: 0, name: 'Non-explosive', example: 'Kilauea continuous effusion', height: 10 },
+  { level: 1, name: 'Gentle', example: 'Stromboli, Italy', height: 20 },
+  { level: 2, name: 'Explosive', example: 'Galeras, Colombia (1992)', height: 35 },
+  { level: 3, name: 'Severe', example: 'Mount Spurr, Alaska (1992)', height: 52 },
+  { level: 4, name: 'Cataclysmic', example: 'Eyjafjallajökull, Iceland (2010)', height: 72 },
+  { level: 5, name: 'Paroxysmal', example: 'Mount St. Helens (1980)', height: 98 },
+  { level: 6, name: 'Colossal', example: 'Pinatubo, Philippines (1991)', height: 130 },
+  { level: 7, name: 'Super-colossal', example: 'Tambora, Indonesia (1815)', height: 168 },
+  { level: 8, name: 'Mega-colossal', example: 'Yellowstone (640,000 BP)', height: 210 },
+];
+
+const veiBar = document.getElementById('veiBar');
+const veiInfo = document.getElementById('veiInfo');
+const shades = ['#ff1a00','#ff2800','#ff3d00','#ff5200','#ff6600','#ff8800','#ffaa00','#ffcc00','#ffee00'];
+
+veiData.forEach(d => {
+  const col = document.createElement('div');
+  col.className = 'vei-col';
+  col.innerHTML = `
+    <div class="vei-label">${d.level}</div>
+    <div class="vei-block" style="height:${d.height}px; background: linear-gradient(0deg, ${shades[d.level]}, #ffee00);" title="VEI ${d.level}: ${d.name}"></div>
+    <div class="vei-num">${d.name.split(' ')[0]}</div>
+  `;
+  col.querySelector('.vei-block').addEventListener('click', () => {
+    veiInfo.textContent = `VEI ${d.level} — ${d.name}: ${d.example}`;
+  });
+  veiBar.appendChild(col);
+});
+
+/* ═══════════════════════════════════════════
+   QUIZ ENGINE
+═══════════════════════════════════════════ */
+const questions = [
+  {
+    q: 'Which volcano destroyed the Roman city of Pompeii in 79 AD?',
+    opts: ['Mount Etna', 'Mount Vesuvius', 'Stromboli', 'Santorini'],
+    a: 1
+  },
+  {
+    q: 'What is the term for a fast-moving current of hot gas and volcanic matter that flows down a volcano\'s slope?',
+    opts: ['Lahar', 'Tephra', 'Pyroclastic flow', 'Fumarole'],
+    a: 2
+  },
+  {
+    q: 'What percentage of Earth\'s active volcanoes are located beneath the ocean?',
+    opts: ['About 30%', 'About 50%', 'About 80%', 'About 95%'],
+    a: 2
+  },
+  {
+    q: 'Mauna Loa in Hawaii is an example of which volcano type?',
+    opts: ['Stratovolcano', 'Cinder cone', 'Caldera', 'Shield volcano'],
+    a: 3
+  },
+  {
+    q: 'The 1815 eruption of which volcano caused the "Year Without a Summer"?',
+    opts: ['Krakatoa', 'Mount Tambora', 'Mount Pinatubo', 'Eyjafjallajökull'],
+    a: 1
+  },
+];
+
+let qi = 0, score = 0, answered = false;
+
+function renderQuestion() {
+  const q = questions[qi];
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-q">Q${qi + 1}/${questions.length}: ${q.q}</div>
+    ${q.opts.map((o, i) => `<div class="quiz-opt" onclick="answer(${i})" id="opt${i}">
+      <span style="font-family:'Cinzel',serif; color:var(--fire3); min-width:1.2rem">${String.fromCharCode(65+i)}.</span> ${o}
+    </div>`).join('')}
+    <div class="quiz-result" id="quizResult"></div>
+  `;
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+}
+
+function answer(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qi];
+  const result = document.getElementById('quizResult');
+  if (i === q.a) {
+    score++;
+    document.getElementById('opt' + i).classList.add('correct');
+    result.textContent = '✔ Correct! Well done.';
+    result.style.color = '#60ff80';
+  } else {
+    document.getElementById('opt' + i).classList.add('wrong');
+    document.getElementById('opt' + q.a).classList.add('correct');
+    result.textContent = `✘ The correct answer was: ${q.opts[q.a]}`;
+    result.style.color = 'var(--fire2)';
+  }
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  qi++;
+  if (qi < questions.length) {
+    renderQuestion();
+  } else {
+    document.getElementById('quizContainer').innerHTML = `
+      <div class="quiz-q" style="text-align:center; font-size:1.3rem; color:var(--fire4)">
+        Quiz Complete!<br>
+        <span style="font-size:3rem; font-family:'Cinzel Decorative',serif; background:linear-gradient(90deg,var(--fire2),var(--fire4)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+          ${score}/${questions.length}
+        </span><br>
+        <span style="font-size:0.9rem; color:#a06040">${score===questions.length ? '🌋 Volcano Master! Extraordinary knowledge.' : score >= 3 ? '🔥 Impressive! You know your volcanoes.' : '🌑 Keep exploring — the earth has secrets to reveal.'}</span>
+      </div>
+    `;
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('scoreDisplay').textContent = '';
+
+    // Reset button
+    setTimeout(() => {
+      const rb = document.createElement('button');
+      rb.className = 'btn-ash border-0 mt-3 d-block mx-auto';
+      rb.textContent = '↺ Try Again';
+      rb.onclick = () => { qi = 0; score = 0; renderQuestion(); };
+      document.getElementById('quizContainer').appendChild(rb);
+    }, 300);
+  }
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
